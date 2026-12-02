@@ -106,6 +106,22 @@ const App: FC = () => {
               useImage: action.payload,
             },
           };
+        case 'SET_SEAMLESS':
+          return {
+            ...state2,
+            settings: {
+              ...state2.settings,
+              seamless: action.payload,
+            },
+          };
+        case 'SET_REPEAT_PREVIEW':
+          return {
+            ...state2,
+            settings: {
+              ...state2.settings,
+              repeatPreview: action.payload,
+            },
+          };
         case 'UPDATE_OUTPUT':
           return {
             ...state2,
@@ -147,7 +163,11 @@ const App: FC = () => {
           <GlobalStyles />
           {state.settings ? (
             <>
-              <Display settings={settings} updateOutput={updateOutput} />
+              <Display
+                settings={settings}
+                output={output}
+                updateOutput={updateOutput}
+              />
               <Controls output={output} open={state.controlsOpen} />
             </>
           ) : null}

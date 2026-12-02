@@ -21,7 +21,11 @@ const StyledButton = styled(Button)`
 `;
 
 const GeometryControls: FC = () => {
-  const { geometry: settings } = useContext(StateContext).settings;
+  const {
+    geometry: settings,
+    seamless,
+    repeatPreview,
+  } = useContext(StateContext).settings;
   const [state, setState] = useState({ ...settings });
   const dispatch = useDispatch();
 
@@ -73,6 +77,29 @@ const GeometryControls: FC = () => {
   return (
     <ControlGroup title="Geometry">
       {options}
+      <label>
+        <input
+          type="checkbox"
+          checked={seamless}
+          onChange={(e) =>
+            dispatch({ type: 'SET_SEAMLESS', payload: e.target.checked })
+          }
+        />{' '}
+        Seamless mirrored tile (2× size)
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={repeatPreview}
+          onChange={(e) =>
+            dispatch({
+              type: 'SET_REPEAT_PREVIEW',
+              payload: e.target.checked,
+            })
+          }
+        />{' '}
+        Repeat preview (3 × 3)
+      </label>
       <StyledButton
         onClick={() => {
           dispatch({ type: 'NEW_SEED', payload: Math.random() });

@@ -29,10 +29,27 @@ const Canvas = styled.canvas`
   box-shadow: 0 2px 5px ${rgba('#000', 0.2)}, 0 5px 20px ${rgba('#000', 0.1)};
 `;
 
+const OutputImage = styled.img`
+  max-width: 100%;
+  max-height: 100%;
+  box-shadow: 0 2px 5px ${rgba('#000', 0.2)}, 0 5px 20px ${rgba('#000', 0.1)};
+`;
+
+const RepeatPreview = styled.div<{ width: number; height: number }>`
+  width: ${(props) => props.width}px;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: ${(props) => props.width} / ${(props) => props.height};
+  background-repeat: repeat;
+  background-size: 33.333333% 33.333333%;
+  box-shadow: 0 2px 5px ${rgba('#000', 0.2)}, 0 5px 20px ${rgba('#000', 0.1)};
+`;
+
 const Display: FC<{
   settings: SettingsState;
+  output: string;
   updateOutput: (x: string) => void;
-}> = ({ settings, updateOutput }) => {
+}> = ({ settings, output, updateOutput }) => {
   const canvas = useRef(null);
   const lowpoly = useRef(null);
   const [loading, setLoading] = useState(false);
@@ -43,7 +60,7 @@ const Display: FC<{
    * @param {HTMLCanvasElement} elem Canvas element
    */
   const drawCanvas = async () => {
-    const { geometry, colour, image, useImage, seed } = settings;
+    const { geometry, colour, image, useImage, seamless, seed } = settings;
 
     const dataURL = await lowpoly.current.render({
       variance: geometry.variance,
@@ -53,6 +70,7 @@ const Display: FC<{
       image,
       colours: colour,
       useImage,
+      seamless,
       seed,
     });
 
@@ -76,14 +94,38 @@ const Display: FC<{
 
   useEffect(() => {
     setLoading(true);
-  }, [settings]);
+  }, [
+    settings.dimensions,
+    settings.geometry,
+    settings.colour,
+    settings.image,
+    settings.useImage,
+    settings.seamless,
+    settings.seed,
+  ]);
 
   const { width, height } = settings.dimensions;
+  const { repeatPreview } = settings;
+  const outputWidth = width * (settings.seamless ? 2 : 1);
+  const outputHeight = height * (settings.seamless ? 2 : 1);
 
   return (
     <StyledDisplay>
       {loading ? <Loader /> : null}
-      <Canvas ref={canvas} width={width} height={height} />
+      {repeatPreview && output ? (
+        <RepeatPreview
+          width={outputWidth}
+          height={outputHeight}
+          style={{ backgroundImage: `url("${output}")` }}
+        />
+      ) : null}
+      {!repeatPreview && output ? <OutputImage src={output} /> : null}
+      <Canvas
+        ref={canvas}
+        width={width}
+        height={height}
+        style={{ display: output ? 'none' : undefined }}
+      />
     </StyledDisplay>
   );
 };

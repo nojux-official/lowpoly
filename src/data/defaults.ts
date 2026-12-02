@@ -16,6 +16,8 @@ export type SettingsState = {
       } & Dimensions)
     | null;
   useImage: boolean;
+  seamless: boolean;
+  repeatPreview: boolean;
   seed: number;
 };
 
@@ -37,6 +39,8 @@ const defaults: SettingsState = {
     width: 0,
   },
   useImage: false,
+  seamless: false,
+  repeatPreview: false,
   seed: 0,
 };
 

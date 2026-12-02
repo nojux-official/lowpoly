@@ -170,8 +170,9 @@ const Controls: FC<{
             Download PNG
           </DownloadButton>
           <FileMetadata>
-            {getFileSize()} &bull; {settings.dimensions.width} &times;
-            {settings.dimensions.height}
+            {getFileSize()} &bull;{' '}
+            {settings.dimensions.width * (settings.seamless ? 2 : 1)} &times;
+            {settings.dimensions.height * (settings.seamless ? 2 : 1)}
           </FileMetadata>
         </ControlGroup>
 

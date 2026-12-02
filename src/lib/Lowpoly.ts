@@ -304,6 +304,34 @@ export default class Lowpoly {
     this.triangles = ret;
   }
 
+  createMirroredTile() {
+    const { width, height } = this.element;
+    const tile = document.createElement('canvas');
+    tile.width = width * 2;
+    tile.height = height * 2;
+    const tileCtx = tile.getContext('2d');
+
+    const drawFragment = (
+      x: number,
+      y: number,
+      flipX: boolean,
+      flipY: boolean
+    ) => {
+      tileCtx.save();
+      tileCtx.translate(x + (flipX ? width : 0), y + (flipY ? height : 0));
+      tileCtx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+      tileCtx.drawImage(this.element, 0, 0);
+      tileCtx.restore();
+    };
+
+    tileCtx.drawImage(this.element, 0, 0);
+    drawFragment(width, 0, true, false);
+    drawFragment(0, height, false, true);
+    drawFragment(width, height, true, true);
+
+    return tile.toDataURL();
+  }
+
   async render(options: {
     variance: number;
     cellSize: number;
@@ -312,6 +340,7 @@ export default class Lowpoly {
     image: any;
     colours: any;
     useImage: boolean;
+    seamless: boolean;
     seed: number;
   }) {
     await wait(0);
@@ -358,7 +387,9 @@ export default class Lowpoly {
     // tracker.log();
 
     // generate data url of image
-    this.dataUrl = element.toDataURL();
+    this.dataUrl = options.seamless
+      ? this.createMirroredTile()
+      : element.toDataURL();
 
     return this.dataUrl;
   }
