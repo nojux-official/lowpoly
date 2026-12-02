@@ -54,7 +54,7 @@ const App: FC = () => {
     (
       state2: {
         settings: SettingsState;
-        output: string;
+        output: { png: string; svg: string };
         controlsOpen: boolean;
       },
       action: { type: string; payload?: any }
@@ -141,7 +141,7 @@ const App: FC = () => {
     },
     {
       settings: { ...defaults },
-      output: '',
+      output: { png: '', svg: '' },
       controlsOpen: false,
     }
   );
@@ -152,7 +152,7 @@ const App: FC = () => {
    * Updates the output dataURI in state
    * @param {string} value The data URL for the generated canvas
    */
-  const updateOutput = (value: string) => {
+  const updateOutput = (value: { png: string; svg: string }) => {
     dispatch({ type: 'UPDATE_OUTPUT', payload: value });
   };
 

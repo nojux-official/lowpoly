@@ -1,4 +1,4 @@
-import React, { FC, useContext } from 'react';
+import React, { FC, useContext, useEffect, useState } from 'react';
 import styled, { css } from 'styled-components';
 import * as Icon from 'react-feather';
 
@@ -119,19 +119,37 @@ const Footer = styled.footer`
 
 const Controls: FC<{
   className?: string;
-  output: any;
+  output: { png: string; svg: string };
   open: any;
 }> = ({ className, output, open }) => {
   const { settings } = useContext(StateContext);
 
   const dispatch = useDispatch();
   const head = 'data:image/png;base64,';
+  const [svgUrl, setSvgUrl] = useState('');
+
+  useEffect(() => {
+    if (!output.svg) {
+      setSvgUrl('');
+      return undefined;
+    }
+
+    const url = URL.createObjectURL(
+      new Blob([output.svg], { type: 'image/svg+xml' })
+    );
+    setSvgUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [output.svg]);
 
   const kb = 1024;
   const mb = kb * kb;
 
   const getFileSize = (raw = false) => {
-    const size = Math.round(((output.length - head.length) * 3) / 4);
+    if (!output.png) {
+      return raw ? 0 : '0B';
+    }
+
+    const size = Math.round(((output.png.length - head.length) * 3) / 4);
     if (raw) {
       return size;
     }
@@ -166,8 +184,13 @@ const Controls: FC<{
         <PaletteControls />
 
         <ControlGroup title="Export">
-          <DownloadButton href={output} download="lowpoly.png">
+          <DownloadButton href={output.png} download="lowpoly.png">
             Download PNG
+          </DownloadButton>
+          <DownloadButton
+            href={svgUrl}
+            download="lowpoly.svg">
+            Download SVG
           </DownloadButton>
           <FileMetadata>
             {getFileSize()} &bull;{' '}

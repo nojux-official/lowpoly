@@ -42,6 +42,8 @@ export default class Lowpoly {
 
   dataUrl: string;
 
+  svgPaths: string[];
+
   dither: number;
 
   light: Vector;
@@ -55,6 +57,7 @@ export default class Lowpoly {
     this.ctx = this.element.getContext('2d');
     this.points = [];
     this.triangles = [];
+    this.svgPaths = [];
 
     // options
     this.variance = 4;
@@ -210,6 +213,10 @@ export default class Lowpoly {
       ${alpha / 255}
     )`;
 
+    this.svgPaths.push(
+      `<path d="M ${tri.vertices[0].x} ${tri.vertices[0].y} L ${tri.vertices[1].x} ${tri.vertices[1].y} L ${tri.vertices[2].x} ${tri.vertices[2].y} Z" fill="${ctx.fillStyle}" />`
+    );
+
     // ctx.fillStyle = `rgba(
     //   ${Math.round((red * shadow) / 255)},
     //   ${Math.round((green * shadow) / 255)},
@@ -332,6 +339,26 @@ export default class Lowpoly {
     return tile.toDataURL();
   }
 
+  createSvg(background: string, seamless: boolean) {
+    const { width, height } = this.element;
+    const outputWidth = width * (seamless ? 2 : 1);
+    const outputHeight = height * (seamless ? 2 : 1);
+    const tile = `<g clip-path="url(#tile-clip)"><image href="${background}" width="${width}" height="${height}" />${this.svgPaths.join(
+      ''
+    )}</g>`;
+    const content = seamless
+      ? `<g>${tile}</g><g transform="translate(${
+          width * 2
+        } 0) scale(-1 1)">${tile}</g><g transform="translate(0 ${
+          height * 2
+        }) scale(1 -1)">${tile}</g><g transform="translate(${width * 2} ${
+          height * 2
+        }) scale(-1 -1)">${tile}</g>`
+      : tile;
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${outputWidth}" height="${outputHeight}" viewBox="0 0 ${outputWidth} ${outputHeight}"><defs><clipPath id="tile-clip" clipPathUnits="userSpaceOnUse"><rect width="${width}" height="${height}" /></clipPath></defs>${content}</svg>`;
+  }
+
   async render(options: {
     variance: number;
     cellSize: number;
@@ -342,7 +369,7 @@ export default class Lowpoly {
     useImage: boolean;
     seamless: boolean;
     seed: number;
-  }) {
+  }): Promise<{ png: string; svg: string }> {
     await wait(0);
     Object.assign(this, options);
 
@@ -368,6 +395,7 @@ export default class Lowpoly {
     // draw gradient/image on canvas and get image data
     await tracker.test(() => this.drawBackground(), 'drawBackground', true);
 
+    const background = element.toDataURL();
     tracker.test(() => {
       this.imageData = ctx.getImageData(
         0,
@@ -379,6 +407,7 @@ export default class Lowpoly {
 
     // draw polys on main canvas
     tracker.test(() => {
+      this.svgPaths = [];
       for (let i = 0; i < triangles.length; i++) {
         this.drawPoly(triangles[i]);
       }
@@ -391,6 +420,9 @@ export default class Lowpoly {
       ? this.createMirroredTile()
       : element.toDataURL();
 
-    return this.dataUrl;
+    return {
+      png: this.dataUrl,
+      svg: this.createSvg(background, options.seamless),
+    };
   }
 }

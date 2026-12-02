@@ -20,6 +20,12 @@ const StyledButton = styled(Button)`
   margin-top: 1rem;
 `;
 
+const Option = styled.label`
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+`;
+
 const GeometryControls: FC = () => {
   const {
     geometry: settings,
@@ -77,7 +83,7 @@ const GeometryControls: FC = () => {
   return (
     <ControlGroup title="Geometry">
       {options}
-      <label>
+      <Option>
         <input
           type="checkbox"
           checked={seamless}
@@ -86,8 +92,8 @@ const GeometryControls: FC = () => {
           }
         />{' '}
         Seamless mirrored tile (2× size)
-      </label>
-      <label>
+      </Option>
+      <Option>
         <input
           type="checkbox"
           checked={repeatPreview}
@@ -99,7 +105,7 @@ const GeometryControls: FC = () => {
           }
         />{' '}
         Repeat preview (3 × 3)
-      </label>
+      </Option>
       <StyledButton
         onClick={() => {
           dispatch({ type: 'NEW_SEED', payload: Math.random() });

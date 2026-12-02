@@ -47,8 +47,8 @@ const RepeatPreview = styled.div<{ width: number; height: number }>`
 
 const Display: FC<{
   settings: SettingsState;
-  output: string;
-  updateOutput: (x: string) => void;
+  output: { png: string; svg: string };
+  updateOutput: (output: { png: string; svg: string }) => void;
 }> = ({ settings, output, updateOutput }) => {
   const canvas = useRef(null);
   const lowpoly = useRef(null);
@@ -62,7 +62,7 @@ const Display: FC<{
   const drawCanvas = async () => {
     const { geometry, colour, image, useImage, seamless, seed } = settings;
 
-    const dataURL = await lowpoly.current.render({
+    const renderedOutput = await lowpoly.current.render({
       variance: geometry.variance,
       cellSize: geometry.cellSize,
       depth: geometry.depth,
@@ -74,7 +74,7 @@ const Display: FC<{
       seed,
     });
 
-    updateOutput(dataURL);
+    updateOutput(renderedOutput);
   };
 
   useEffect(() => {
@@ -112,19 +112,19 @@ const Display: FC<{
   return (
     <StyledDisplay>
       {loading ? <Loader /> : null}
-      {repeatPreview && output ? (
+      {repeatPreview && output.png ? (
         <RepeatPreview
           width={outputWidth}
           height={outputHeight}
-          style={{ backgroundImage: `url("${output}")` }}
+          style={{ backgroundImage: `url("${output.png}")` }}
         />
       ) : null}
-      {!repeatPreview && output ? <OutputImage src={output} /> : null}
+      {!repeatPreview && output.png ? <OutputImage src={output.png} /> : null}
       <Canvas
         ref={canvas}
         width={width}
         height={height}
-        style={{ display: output ? 'none' : undefined }}
+        style={{ display: output.png ? 'none' : undefined }}
       />
     </StyledDisplay>
   );
